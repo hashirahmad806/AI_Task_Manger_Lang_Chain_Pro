@@ -1,16 +1,3 @@
-### Ui Design
- `1 app.py `
-
- `2 agent.py ==>[llm ,tools] `
-
-`3 tools.py  ==>  For Data base   CRUD    Create Read  Update  Delete`
-
-`4 Database.py`
-
-
-
-
-
 # AI Task Manager (LangChain Pro)
 
 An AI-powered conversational task and to-do management application designed with **LangChain**, **LangGraph**, **Streamlit**, and **SQLAlchemy**. Instead of clicking through manual forms, users manage tasks through natural-language instructions interpreted by an LLM agent backed by structured database CRUD tools.
@@ -193,4 +180,4 @@ AI_Task_Manger_Lang_Chain/
   - Implement `list_todos`, `update_todos`, and `delete_todos` (with `@tool`).
 - [ ] **Implement `Src/agents/agent.py`:** Configure the LLM with `.env` keys and bind the CRUD tools.
 - [ ] **Implement `Src/app.py`:** Build the Streamlit UI and call `init_db()` on startup.
-- [ ] **Repository Hygiene:** Add a `.gitignore` excluding `.venv/`, `.env`, `__pycache__/`, and `*.db`.
+- [x] **Repository Hygiene:** Added `.gitignore` excluding `.venv/`, `.env`, `__pycache__/`, `*.py[cod]`, and `*.db`.
