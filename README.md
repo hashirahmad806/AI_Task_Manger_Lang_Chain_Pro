@@ -2,7 +2,7 @@
 
 An AI-powered conversational task and to-do management application designed with **LangChain**, **LangGraph**, **Streamlit**, and **SQLAlchemy**. Instead of clicking through manual forms, users manage tasks through natural-language instructions interpreted by an LLM agent backed by structured database CRUD tools.
 
-> **Project Status:** Active Work in Progress — the database schema (`Src/db/db.py`) and initial task-creation tool (`Src/tools/tools.py`) are in place, while the remaining CRUD tools, LLM agent orchestration (`Src/agents/agent.py`), and Streamlit UI (`Src/app.py`) are scaffolded for implementation.
+> **Project Status:** Active Work in Progress — the database schema (`Src/db/db.py`) and all CRUD tools (`Src/tools/tools.py`) are implemented, while LLM agent orchestration (`Src/agents/agent.py`) and the Streamlit UI (`Src/app.py`) are scaffolded for implementation.
 
 ---
 
@@ -20,10 +20,10 @@ Traditional to-do apps require manual form entry for every title, description, p
 
 | Capability | Description | Current Status |
 | :--- | :--- | :--- |
-| **Natural-Language Task Creation** | Create tasks with a title, optional description, priority (`low`, `medium`, `high`), due date, and automatic timestamp. | Partial (`create_todo` in `Src/tools/tools.py`) |
-| **Task Listing & Filtering** | Query and inspect stored tasks from the database. | Stubbed (`list_todos` in `Src/tools/tools.py`) |
-| **Task Updating** | Modify task status (`pending`, `in_progress`, `done`), priority, title, description, or due date. | Stubbed (`update_todos` in `Src/tools/tools.py`) |
-| **Task Deletion** | Remove completed or unwanted tasks from storage. | Stubbed (`delete_todos` in `Src/tools/tools.py`) |
+| **Natural-Language Task Creation** | Create tasks with a title, optional description, priority (`low`, `medium`, `high`), due date, and automatic timestamp. | Implemented (`create_todo` in `Src/tools/tools.py`) |
+| **Task Listing & Filtering** | Query and filter stored tasks by `status` or `priority`. | Implemented (`list_todos` in `Src/tools/tools.py`) |
+| **Task Updating** | Modify task status (`pending`, `in_progress`, `done`), priority, title, description, or due date. | Implemented (`update_todos` in `Src/tools/tools.py`) |
+| **Task Deletion** | Permanently remove tasks by ID from storage. | Implemented (`delete_todo` in `Src/tools/tools.py`) |
 | **Relational Persistence** | SQLAlchemy ORM schema and session management backed by SQLite (`todos.db`), structured for future PostgreSQL migration. | Implemented (`Src/db/db.py`) |
 | **Multi-Provider LLM Agent** | Tool-calling agent built with LangChain / LangGraph with dependency support for Groq, OpenAI, and Nimble integrations. | Scaffolded (`Src/agents/agent.py`) |
 | **Interactive Web Interface** | Conversational and visual task management interface built with Streamlit. | Scaffolded (`Src/app.py`) |
@@ -52,7 +52,7 @@ flowchart TD
 
 1. **User Interaction (`Src/app.py`):** The Streamlit app collects chat messages or task requests from the user and renders responses and task state.
 2. **Agent Reasoning (`Src/agents/agent.py`):** The LangChain/LangGraph agent loads API credentials from `.env`, decides which tool matches the user's request, and extracts structured parameters.
-3. **Tool Execution (`Src/tools/tools.py`):** LangChain `@tool` functions (`create_todo`, `list_todos`, `update_todos`, `delete_todos`) run scoped CRUD operations via `LocalSession` without exposing raw SQL to the LLM.
+3. **Tool Execution (`Src/tools/tools.py`):** LangChain `@tool` functions (`create_todo`, `list_todos`, `update_todos`, `delete_todo`) run scoped CRUD operations via `LocalSession` without exposing raw SQL to the LLM.
 4. **Database Persistence (`Src/db/db.py`):** SQLAlchemy maps Python `Todo` objects to the `todos` table in `todos.db`, persisting state across sessions via `init_db()` and `LocalSession`.
 
 ---
@@ -99,19 +99,19 @@ AI_Task_Manger_Lang_Chain/
   - **Planned Responsibility:** Initialize the LLM using environment credentials, bind the CRUD tools from `Src/tools/tools.py`, and expose an invocation interface for `Src/app.py`.
 
 #### 4. `Src/tools/` (LangChain CRUD Tool Layer)
-- **`Src/tools/tools.py`** *(50 lines — partial implementation)*
+- **`Src/tools/tools.py`** *(implemented)*
   - **Role:** Exposes database operations as LangChain tools invoked by the agent.
-  - **Defined Functions:**
-    - `create_todo(title, description="", priority="medium", due_date="")` — Decorated with `@tool`. Validates priority, creates a `Todo` record with a formatted `created_at` timestamp (`%d-%m-%y %H:%M`), commits via `LocalSession`, and returns a confirmation message containing `id`, `title`, and `priority`.
-    - `list_todos()` — Decorated with `@tool`; currently a `pass` stub for reading/listing tasks.
-    - `update_todos()` — Placeholder stub for updating existing tasks.
-    - `delete_todos()` — Placeholder stub for deleting tasks.
+  - **Defined Tools:**
+    - `create_todo(title, description="", priority="medium", due_date="")` — Creates a `Todo` record with normalized priority (`low`, `medium`, `high`) and timestamp (`%d-%m-%y %H:%M`).
+    - `list_todos(status="all", priority="all")` — Queries todos ordered by `id`, optionally filtered by `status` and/or `priority`, and returns serialized dictionaries.
+    - `update_todos(todo_id, title="", description="", status="", priority="", due_date="")` — Partially updates an existing todo by ID with validation for `status` and `priority`.
+    - `delete_todo(todo_id)` — Permanently removes a todo by ID.
 
 #### 5. `Src/db/` (Database & Schema Layer)
-- **`Src/db/db.py`** *(41 lines — implemented)*
+- **`Src/db/db.py`** *(implemented)*
   - **Role:** Defines database connectivity, session lifecycle, and the `Todo` ORM model using SQLAlchemy `DeclarativeBase`.
   - **Key Components:**
-    - `DATABASE_URL`: Set to `"sqlite:///todos.db"` (with an inline note for future PostgreSQL support).
+    - `DATABASE_URL`: Set to `"sqlite:///todos.db"` (can be swapped to PostgreSQL).
     - `engine` & `LocalSession`: SQLAlchemy engine and `sessionmaker(bind=engine)`.
     - `init_db()`: Executes `Base.metadata.create_all(engine)` to create tables if missing.
     - `Todo` Model (`__tablename__ = "todos"`):
@@ -122,11 +122,11 @@ AI_Task_Manger_Lang_Chain/
 | `title` | `String(200)` | `nullable=False` | Short task title |
 | `description` | `String(500)` | `""` | Optional detailed task notes |
 | `status` | `String(20)` | `"pending"` | Task state (`pending`, `in_progress`, `done`) |
-| `priorty` | `String(20)` | `"medium"` | Priority level (`low`, `medium`, `high`; note attribute spelling `priorty`) |
+| `priority` | `String(20)` | `"medium"` | Priority level (`low`, `medium`, `high`) |
 | `due_date` | `String(20)` | `""` | Optional due date string |
 | `created_at` | `String(20)` | `nullable=False` | Creation timestamp string |
 
-  - **`Todo.to_dic()`:** Converts a `Todo` instance to a dictionary (mapping `self.priorty` to `"priority"`).
+  - **`Todo.to_dict()`:** Converts a `Todo` instance to a dictionary.
 
 ---
 
@@ -174,10 +174,7 @@ AI_Task_Manger_Lang_Chain/
 
 ## Current Roadmap & Codebase Notes
 
-- [ ] **Complete `Src/tools/tools.py`:**
-  - Fix/add missing imports (`from langchain.tools import tool` and `from datetime import datetime`) and import path (`from Src.db.db import LocalSession, Todo` or package setup).
-  - Align `Todo` priority attribute naming (`priorty` in `Src/db/db.py` vs `priority` in `Src/tools/tools.py`), move `session.add/commit/refresh` inside `with LocalSession() as session:`, and check `'low'` instead of `'lower'`.
-  - Implement `list_todos`, `update_todos`, and `delete_todos` (with `@tool`).
+- [x] **Complete `Src/tools/tools.py` & `Src/db/db.py`:** Fixed schema/tool attribute alignment (`priority`, `to_dict`), session scoping, imports, and implemented `create_todo`, `list_todos`, `update_todos`, and `delete_todo`.
 - [ ] **Implement `Src/agents/agent.py`:** Configure the LLM with `.env` keys and bind the CRUD tools.
 - [ ] **Implement `Src/app.py`:** Build the Streamlit UI and call `init_db()` on startup.
 - [x] **Repository Hygiene:** Added `.gitignore` excluding `.venv/`, `.env`, `__pycache__/`, `*.py[cod]`, and `*.db`.

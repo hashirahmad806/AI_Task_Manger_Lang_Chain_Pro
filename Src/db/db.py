@@ -1,9 +1,8 @@
 from sqlalchemy import create_engine, Column, Integer, String
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-DATABASE_URL = "sqlite:///todos.db"  # Using the  PGsql
+DATABASE_URL = "sqlite:///todos.db"  # Using SQLite locally (can switch to PostgreSQL)
 
-# e
 engine = create_engine(DATABASE_URL)
 LocalSession = sessionmaker(bind=engine)
 
@@ -21,17 +20,17 @@ class Todo(Base):
     description = Column(String(500), default="")
     # pending | in_progress | done
     status = Column(String(20), default="pending")
-    priorty = Column(String(20), default="medium")  # low ,medium , high
+    priority = Column(String(20), default="medium")  # low ,medium , high
     due_date = Column(String(20), default="")
     created_at = Column(String(20), nullable=False)
 
-    def to_dic(self) -> dict:
+    def to_dict(self) -> dict:
         return {
             "id": self.id,
             "title": self.title,
             "description": self.description,
             "status": self.status,
-            "priority": self.priorty,
+            "priority": self.priority,
             "due_date": self.due_date,
             "created_at": self.created_at
         }
