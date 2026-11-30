@@ -67,3 +67,11 @@ Priority values: low | medium | high
 """
 
 memory=InMemorySaver()
+
+
+agent = create_agent(
+    model =llm ,
+    tools =all_tools,
+    system_prompt= system_prompt
+
+)
