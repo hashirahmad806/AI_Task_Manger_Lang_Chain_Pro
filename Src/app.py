@@ -10,7 +10,10 @@ if "messages" not in  st.session_state :
 
 # here can do on thing if user 
 
-
+for msg in st.session_state.messages:
+    role =msg['role']
+    content= msg['content']
+    st.chat_message(role).markdown(content)
 
 
 query = st.chat_input("Manage your  ....")
@@ -30,5 +33,5 @@ if query :
     st.session_state.messages.append({"role" :"ai" ,"content":answer})
 
     # print(answer)
-    st.chat_message("ai").markdown("answer")
+    st.chat_message("ai").markdown(answer)
 
