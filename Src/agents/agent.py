@@ -68,10 +68,26 @@ Priority values: low | medium | high
 
 memory=InMemorySaver()
 
+def createAgent():
+ agent = create_agent(
+    model=llm,
+    tools=all_tools,
+    system_prompt=SYSTEM_PROMPT,
+    checkpointer=memory,
+ )
+ return  agent
 
-agent = create_agent(
-    model =llm ,
-    tools =all_tools,
-    system_prompt= system_prompt
 
-)
+ def call_agent(query:str):
+    agent=createAgent():
+
+    res = agent.invoke({"messages": [{"role" :"user" ,"content":query}]},
+    {"configurable":{"thread_id":"1"}}
+    
+    )
+
+    answer=res["messages"][-1].content
+    print(answer)
+
+
+# calling the agent (list my the task ?)
