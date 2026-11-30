@@ -79,8 +79,7 @@ def createAgent():
 
 
  def call_agent(query:str):
-    agent=createAgent():
-
+    agent=createAgent()
     res = agent.invoke({"messages": [{"role" :"user" ,"content":query}]},
     {"configurable":{"thread_id":"1"}}
     
