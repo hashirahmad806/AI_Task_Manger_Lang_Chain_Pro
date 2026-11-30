@@ -1,15 +1,21 @@
+import sys, os
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from dotenv import load_dotenv
 from langchain_groq import ChatGroq
 from langchain.agents import create_agent
 from langgraph.checkpoint.memory import InMemorySaver
-from tools.tools import *
-from dotenv import load_dotenv
+from tools.tool import *
 from db.db import init_db
 
+load_dotenv()
+# Intializing the database
 
+init_db()
 
 ###  agent = llm  , tools , system_prompt , user
 
-llm = ChatGroq(model = 'llama-3.3-70b-versatile')
+llm = ChatGroq(model = 'openai/gpt-oss-120b')
 
 all_tools=[create_todo ,list_todos , update_todos,delete_todo ,delete_todo ]
 
@@ -78,7 +84,7 @@ def createAgent():
  return  agent
 
 
- def call_agent(query:str):
+def call_agent(query:str):
     agent=createAgent()
     res = agent.invoke({"messages": [{"role" :"user" ,"content":query}]},
     {"configurable":{"thread_id":"1"}}
@@ -88,5 +94,8 @@ def createAgent():
     answer=res["messages"][-1].content
     print(answer)
 
+
+
+call_agent("List my All  the Task")
 
 # calling the agent (list my the task ?)
